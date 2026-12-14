@@ -51,11 +51,14 @@ function fakeStrapi(order) {
   };
 }
 
-test("la livraison devient gratuite dès 80 EUR de produits", () => {
-  for (const method of ["pickup", "home"]) {
-    assert.equal(shippingAmountFor(method, 79.99), method === "pickup" ? 3.9 : 7.9);
-    assert.equal(shippingAmountFor(method, 80), 0);
-  }
+test("la livraison est offerte dès 45 EUR en point relais et 80 EUR à domicile", () => {
+  assert.equal(shippingAmountFor("pickup", 44.99), 3.9);
+  assert.equal(shippingAmountFor("pickup", 45), 0);
+  assert.equal(shippingAmountFor("pickup", 80), 0);
+  assert.equal(shippingAmountFor("home", 45), 7.9);
+  assert.equal(shippingAmountFor("home", 79.99), 7.9);
+  assert.equal(shippingAmountFor("home", 80), 0);
+  assert.equal(shippingAmountFor("home", 120), 0);
 });
 
 test("Mollie amount, currency and order identity must all match", async () => {

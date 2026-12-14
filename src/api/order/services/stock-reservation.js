@@ -42,8 +42,8 @@ const activeReservation = (order) =>
   !order?.stockDecrementedAt;
 
 function shippingAmountFor(method, subtotalAmount) {
-  if (subtotalAmount >= 80) return 0;
-  return method === "pickup" ? 3.9 : 7.9;
+  if (method === "pickup") return subtotalAmount >= 45 ? 0 : 3.9;
+  return subtotalAmount >= 80 ? 0 : 7.9;
 }
 
 async function loadProductStockRows(strapi, trx, productDocumentId) {

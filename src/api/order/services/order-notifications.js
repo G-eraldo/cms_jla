@@ -103,6 +103,15 @@ function buildOrderNotification(order, type) {
     ? ` Livraison estimée : ${formatCarrierDate(order.expectedDeliveryDate)}.`
     : "";
 
+  // Lien d'avis Google (variable GOOGLE_REVIEW_URL) : le bloc disparaît si elle est absente ou invalide.
+  const reviewUrl = safeUrl(process.env.GOOGLE_REVIEW_URL);
+  const reviewText = reviewUrl
+    ? ` Votre bijou vous plaît ? Votre avis sur Google nous aide beaucoup : ${reviewUrl}`
+    : "";
+  const reviewBlock = reviewUrl
+    ? `<div style="margin:26px 0 0;padding:22px;background:#fbf0ed;border-radius:14px;text-align:center"><p style="margin:0 0 6px;font-family:Georgia,serif;font-size:20px">Votre bijou vous plaît ?</p><p style="margin:0 0 16px;color:#67564f">Quelques mots sur Google aident beaucoup une petite maison comme la nôtre.</p><a href="${escapeHtml(reviewUrl)}" style="display:inline-block;padding:13px 22px;border-radius:24px;background:#8f6b40;color:#ffffff;text-decoration:none">Laisser un avis sur Google</a></div>`
+    : "";
+
   const notifications = {
     prepared: {
       subject: `Votre commande ${order.reference} est préparée — Maison JLA`,
@@ -143,8 +152,8 @@ function buildOrderNotification(order, type) {
     delivered: {
       subject: `Votre commande ${order.reference} a été livrée — Maison JLA`,
       title: "Votre commande a été livrée",
-      text: `Bonjour ${order.firstName}, la commande ${order.reference} est indiquée comme livrée. Merci pour votre confiance. Si vous ne l'avez pas reçue, répondez à cet e-mail.`,
-      content: `<p>Votre commande <strong>${reference}</strong> est indiquée comme livrée.</p><p>Merci pour votre confiance. Si vous ne l’avez pas reçue, répondez simplement à cet e-mail afin que nous puissions vous aider.</p>`,
+      text: `Bonjour ${order.firstName}, la commande ${order.reference} est indiquée comme livrée. Merci pour votre confiance. Si vous ne l'avez pas reçue, répondez à cet e-mail.${reviewText}`,
+      content: `<p>Votre commande <strong>${reference}</strong> est indiquée comme livrée.</p><p>Merci pour votre confiance. Si vous ne l’avez pas reçue, répondez simplement à cet e-mail afin que nous puissions vous aider.</p>${reviewBlock}`,
     },
   };
 

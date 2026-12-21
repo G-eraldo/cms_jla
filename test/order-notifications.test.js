@@ -31,3 +31,29 @@ test("le mail en cours de livraison reprend le suivi Sendcloud", () => {
   assert.match(email.html, /Suivre mon colis/);
   assert.match(email.text, /6A1234567890/);
 });
+
+test("le mail de livraison propose un avis Google seulement si le lien est configuré", (t) => {
+  const order = { reference: "JLA-20261221-AVIS0001", firstName: "Ada" };
+  const previous = process.env.GOOGLE_REVIEW_URL;
+  t.after(() => {
+    if (previous === undefined) delete process.env.GOOGLE_REVIEW_URL;
+    else process.env.GOOGLE_REVIEW_URL = previous;
+  });
+
+  process.env.GOOGLE_REVIEW_URL = "https://g.page/r/CfOhSdcxyOlkEAE/review";
+  const withReview = buildOrderNotification(order, "delivered");
+  assert.match(withReview.html, /Laisser un avis sur Google/);
+  assert.match(withReview.html, /href="https:\/\/g\.page\/r\/CfOhSdcxyOlkEAE\/review"/);
+  assert.match(withReview.text, /https:\/\/g\.page\/r\/CfOhSdcxyOlkEAE\/review/);
+
+  for (const value of [undefined, "javascript:alert(1)"]) {
+    if (value === undefined) delete process.env.GOOGLE_REVIEW_URL;
+    else process.env.GOOGLE_REVIEW_URL = value;
+    const email = buildOrderNotification(order, "delivered");
+    assert.doesNotMatch(email.html, /avis sur Google/);
+    assert.doesNotMatch(email.text, /avis sur Google/);
+  }
+
+  process.env.GOOGLE_REVIEW_URL = "https://g.page/r/CfOhSdcxyOlkEAE/review";
+  assert.doesNotMatch(buildOrderNotification(order, "shipped").html, /avis/);
+});
